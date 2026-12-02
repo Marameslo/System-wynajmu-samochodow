@@ -21,18 +21,18 @@ public class RentalModel {
     @NotBlank 
     private String userId;
     @NotBlank
-    private String carId;
-    private Long pricindId;
-    private BigDecimal TotalRentalPrice;
+    private Long carId;
+    private Long pricingId;
+    private BigDecimal totalRentalPrice;
     private Date startDate;
     private Date endDate;
 
-    public RentalModel(Long id, String userId, String carId, Long pricindId, BigDecimal TotalRentalPrice, Date startDate, Date endDate) {
+    public RentalModel(Long id, String userId, Long carId, Long pricingId, BigDecimal totalRentalPrice, Date startDate, Date endDate) {
         this.id = id;
         this.userId = userId;
         this.carId = carId;
-        this.pricindId = pricindId;
-        this.TotalRentalPrice = TotalRentalPrice;
+        this.pricingId = pricingId;
+        this.totalRentalPrice = totalRentalPrice;
         this.startDate = startDate;
         this.endDate = endDate;
       

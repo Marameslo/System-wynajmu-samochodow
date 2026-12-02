@@ -107,7 +107,7 @@ class RentalServiceTest {
         car.setAvailable(false);
         UserModel user = new UserModel();
         RentalModel rental = new RentalModel();
-        rental.setCarId("1");
+        rental.setCarId(2L);
         rental.setEndDate(Timestamp.from(Instant.now().plusSeconds(3600)));
         when(carRepository.findById(1L)).thenReturn(Optional.of(car));
         when(userRepository.findByEmail("user@example.com")).thenReturn(Optional.of(user));
@@ -170,7 +170,7 @@ class RentalServiceTest {
     // Helper method to create an active rental for a given car ID
     private RentalModel activeRental(Long carId) {
         RentalModel rental = new RentalModel();
-        rental.setCarId(String.valueOf(carId));
+        rental.setCarId(Long.valueOf(carId));
         rental.setEndDate(Timestamp.from(Instant.now().plusSeconds(3600)));
         return rental;
     }

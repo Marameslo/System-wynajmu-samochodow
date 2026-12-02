@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
-
+// Klasa JwtUtils jest odpowiedzialna za generowanie, weryfikację i odczytywanie tokenów JWT, które są używane do uwierzytelniania użytkowników w aplikacji.
 @Component
 public class JwtUtils {
 

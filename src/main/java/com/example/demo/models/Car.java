@@ -27,8 +27,8 @@ public class Car {
     private boolean isLocked;
     private double pricePerDay;
     private String imageUrl;
-    private double PositionX;
-    private double PositionY;
+    private double positionX;
+    private double positionY;
 
     public Car(Long id, String model, String description, boolean isAvailable, boolean isLocked,
                double pricePerDay, String imageUrl, double positionX, double positionY) {
@@ -39,7 +39,7 @@ public class Car {
         this.isLocked = isLocked;
         this.pricePerDay = pricePerDay;
         this.imageUrl = imageUrl;
-        this.PositionX = positionX;
-        this.PositionY = positionY;
+        this.positionX = positionX;
+        this.positionY = positionY;
     }
 }

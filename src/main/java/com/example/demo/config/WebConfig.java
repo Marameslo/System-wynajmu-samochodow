@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
-
+// Tworzy konfigurację Spring MVC, w tym obsługę statycznych zasobów, takich jak obrazy przesyłane przez użytkowników.
     @Value("${app.upload-dir}")
     private String uploadDir;
 

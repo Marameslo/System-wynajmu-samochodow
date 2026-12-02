@@ -19,7 +19,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
-
+// konfiguracja Spring Security, w tym filtrowanie żądań HTTP, zarządzanie sesjami i uwierzytelnianie użytkowników.
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -52,12 +52,12 @@ public class SecurityConfig {
 
         return http.build();
     }
-
+// Tworzy bean PasswordEncoder, który używa algorytmu BCrypt do haszowania haseł użytkowników.
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
+// Tworzy bean AuthenticationProvider, który używa UserDetailsService i PasswordEncoder do uwierzytelniania użytkowników.
     @Bean
     public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService,
             PasswordEncoder passwordEncoder) {

@@ -8,6 +8,7 @@ public final class UploadDirectory {
     private UploadDirectory() {
     }
 
+//metoda do rozwiązywania ścieżki katalogu przesyłania plików, uwzględniająca zarówno ścieżki bezwzględne, jak i względne.
     public static Path resolve(String configuredPath) {
         Path configured = Path.of(configuredPath);
         if (configured.isAbsolute()) {

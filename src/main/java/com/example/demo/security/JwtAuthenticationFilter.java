@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-
+// Filtrowanie żądań HTTP w celu uwierzytelniania użytkowników na podstawie tokenów JWT.
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

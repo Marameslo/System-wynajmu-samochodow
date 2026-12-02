@@ -49,8 +49,8 @@ public class RentalService {
 
         RentalModel rental = new RentalModel();
         rental.setUserId(email);
-        rental.setCarId(String.valueOf(carId));
-        rental.setPricindId(0L);
+        rental.setCarId(Long.valueOf(carId));
+        rental.setPricingId(0L);
         rental.setTotalRentalPrice(BigDecimal.valueOf(car.getPricePerDay()));
         rental.setStartDate(Timestamp.from(start));
         rental.setEndDate(Timestamp.from(end));
