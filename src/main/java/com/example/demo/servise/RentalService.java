@@ -31,12 +31,12 @@ public class RentalService {
         this.userRepository = userRepository;
     }
 
+    // Rent a car for a user, creating a rental record and updating the car and user status
     @Transactional
     public RentalModel rentCar(Long carId, String email) {
         Car car = carRepository.findById(carId)
                 .orElseThrow(() -> new IllegalArgumentException("Car with ID " + carId + " not found."));
 
-        // Тільки доступність. isLocked - це стан дверей, а не заборона оренди.
         if (!car.isAvailable()) {
             throw new IllegalStateException("Car is not available for rental.");
         }
@@ -65,6 +65,7 @@ public class RentalService {
         return rentalRepository.save(rental);
     }
 
+    // Get a list of cars currently rented by a user, based on active rentals
     @Transactional(readOnly = true)
     public List<Car> getMyCars(String email) {
         Date now = Timestamp.from(Instant.now());
@@ -78,6 +79,7 @@ public class RentalService {
                 .toList();
     }
 
+    // Get a list of active renters
     @Transactional(readOnly = true)
     public List<ActiveRentalRenter> getActiveRenters() {
         Date now = Timestamp.from(Instant.now());
@@ -91,7 +93,8 @@ public class RentalService {
                 })
                 .toList();
     }
-
+    
+    // Toggle the lock status of a car, making it either locked or unlocked
     @Transactional
     public Car toggleLock(Long carId) {
         Car car = carRepository.findById(carId)
@@ -101,6 +104,7 @@ public class RentalService {
         return carRepository.save(car);
     }
 
+    // Return a rented car, updating the rental record, car availability, and user status
     @Transactional
     public Car returnCar(Long carId, String email) {
         Car car = carRepository.findById(carId)

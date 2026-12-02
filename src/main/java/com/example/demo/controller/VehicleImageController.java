@@ -27,6 +27,7 @@ public class VehicleImageController {
         this.storage = storage;
     }
 
+    // Upload an image for a specific vehicle
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<?> upload(@PathVariable("id") Long id, @RequestParam("file") MultipartFile file) {
@@ -52,6 +53,7 @@ public class VehicleImageController {
         return ResponseEntity.ok(Map.of("imageUrl", newUrl));
     }
 
+    // Remove the image for a specific vehicle
     @DeleteMapping
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<?> remove(@PathVariable("id") Long id) {
@@ -66,6 +68,7 @@ public class VehicleImageController {
         return ResponseEntity.noContent().build();
     }
 
+    // Handle file size limit exceeded exception
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<?> tooLarge() {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)

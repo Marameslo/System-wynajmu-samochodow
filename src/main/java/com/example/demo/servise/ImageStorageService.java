@@ -25,6 +25,7 @@ public class ImageStorageService {
         Files.createDirectories(root.resolve("vehicles"));
     }
 
+    // Store an uploaded image file and return its URL
     public String store(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("File is empty");
@@ -44,6 +45,7 @@ public class ImageStorageService {
         return "/images/vehicles/" + fileName;
     }
 
+    // Delete an image file by its URL
     public void delete(String url) {
         if (url == null || !url.startsWith("/images/")) return;
         try {

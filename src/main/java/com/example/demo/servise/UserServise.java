@@ -38,6 +38,7 @@ public class UserServise {
         return "User successfully registered";
     }
 
+    // Authenticate a user and generate a JWT token upon successful login
     public AuthResponse loginUser(LoginRequest request) {
         UserModel user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found!"));
@@ -49,6 +50,8 @@ public class UserServise {
         String role = user.getRole();
         if (role == null || role.isBlank()) {
             role = "USER";
+        } else if (role.startsWith("ROLE_")) {
+            role = role.substring("ROLE_".length());
         }
         String token = jwtUtils.generateToken(user.getEmail(), role);
         return new AuthResponse(token, role);

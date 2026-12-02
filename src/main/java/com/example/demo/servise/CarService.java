@@ -27,6 +27,7 @@ public class CarService {
         return carRepository.findAll();
     }
 
+    // Export all cars from the repository to a list of CarDTOs
     public List<CarDTO> exportCars() {
         return carRepository.findAll().stream()
                 .map(car -> {
@@ -44,6 +45,7 @@ public class CarService {
                 .toList();
     }
 
+    // Import a list of CarDTOs into the repository, ensuring no duplicate models exist
     @Transactional
     public List<Car> importCars(List<CarDTO> carDTOs) {
         if (carDTOs == null || carDTOs.isEmpty()) {
@@ -78,6 +80,7 @@ public class CarService {
         return carRepository.save(toCar(carDTO));
     }
 
+    // Convert a CarDTO to a Car entity
     private Car toCar(CarDTO carDTO) {
         Car car = new Car();
         car.setModel(carDTO.getModel());
@@ -91,6 +94,7 @@ public class CarService {
         return car;
     }
 
+    // Update an existing car with new details from a CarDTO
     public Car updateCar(Long id, CarDTO carDTO) {
         Car existingCar = carRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Car with ID " + id + " not found."));

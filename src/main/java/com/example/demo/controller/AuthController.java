@@ -18,7 +18,7 @@ public class AuthController {
 
     @Autowired
     private UserServise userService;
-
+    
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
         try {
