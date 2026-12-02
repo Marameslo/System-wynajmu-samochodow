@@ -42,7 +42,7 @@ class UserManagementControllerIntegrationTest {
 
     @MockBean
     private UserAdminService userAdminService;
-
+        // Test to verify that listUsers() returns safe summaries and requires admin role
     @Test
     void listUsersShouldReturnSafeSummariesAndRequireAdminRole() throws Exception {
         when(userAdminService.getUsers())
@@ -58,6 +58,7 @@ class UserManagementControllerIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    // Test to verify that updateRole() binds the request and returns the updated summary
     @Test
     void updateRoleShouldBindRequestAndReturnUpdatedSummary() throws Exception {
         when(userAdminService.updateRole(3L, "ADMIN", "admin@example.com"))

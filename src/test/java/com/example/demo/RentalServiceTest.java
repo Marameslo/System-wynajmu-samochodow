@@ -43,6 +43,7 @@ class RentalServiceTest {
     @InjectMocks
     private RentalService rentalService;
 
+    // Test to verify that toggleLock() locks and then unlocks a car
     @Test
     void toggleLockShouldLockAndThenUnlockCar() {
         Car car = new Car();
@@ -56,6 +57,7 @@ class RentalServiceTest {
         verify(carRepository, times(2)).save(car);
     }
 
+    // Test to verify that returnCar() makes the car available and clears the user's car reference
     @Test
     void returnCarShouldMakeItAvailableAndClearUsersCar() {
         Car car = new Car();
@@ -81,6 +83,7 @@ class RentalServiceTest {
         verify(userRepository).save(user);
     }
 
+    // Test to verify that returnCar() rejects a car not rented by the user
     @Test
     void returnCarShouldRejectCarNotRentedByUser() {
         Car car = new Car();
@@ -96,6 +99,7 @@ class RentalServiceTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
+    // Test to verify that returnCar() rejects a car with no active rental
     @Test
     void returnCarShouldAcceptActiveRentalWhenUsersCarIdIsNotSet() {
         Car car = new Car();
@@ -116,6 +120,7 @@ class RentalServiceTest {
         verify(rentalRepository).save(rental);
     }
 
+    // Test to verify that returnCar() preserves the user's other rental reference
     @Test
     void returnCarShouldPreserveUsersOtherRentalReference() {
         Car car = new Car();
@@ -134,6 +139,7 @@ class RentalServiceTest {
         verify(userRepository, org.mockito.Mockito.never()).save(user);
     }
 
+    // Test to verify that getMyCars() resolves only the requested user's active rentals
     @Test
     void getMyCarsShouldResolveOnlyTheRequestedUsersActiveRentals() {
         RentalModel rental = activeRental(1L);
@@ -146,6 +152,7 @@ class RentalServiceTest {
         assertThat(rentalService.getMyCars("alice@example.com")).containsExactly(car);
     }
 
+    // Test to verify that getActiveRenters() returns renter details for each active rental
     @Test
     void getActiveRentersShouldReturnRenterDetailsForEachActiveRental() {
         RentalModel rental = activeRental(1L);
@@ -160,6 +167,7 @@ class RentalServiceTest {
                 .containsExactly(new ActiveRentalRenter(1L, "Alice", "alice@example.com"));
     }
 
+    // Helper method to create an active rental for a given car ID
     private RentalModel activeRental(Long carId) {
         RentalModel rental = new RentalModel();
         rental.setCarId(String.valueOf(carId));

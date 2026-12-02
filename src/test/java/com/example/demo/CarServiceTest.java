@@ -26,6 +26,7 @@ class CarServiceTest {
     @InjectMocks
     private CarService carService;
 
+    // Test to verify that getAllCars() returns the cars from the repository
     @Test
     void getAllCarsShouldReturnRepositoryCars() {
         Car car = new Car();
@@ -36,6 +37,7 @@ class CarServiceTest {
         assertThat(carService.getAllCars()).containsExactly(car);
     }
 
+    // Test to verify that exportCars() returns the correct DTOs from the repository cars
     @Test
     void importCarsShouldCreateVehiclesWithoutTakingIdsFromInput() {
         CarDTO dto = new CarDTO();
@@ -56,6 +58,7 @@ class CarServiceTest {
         verify(carRepository).save(org.mockito.ArgumentMatchers.any(Car.class));
     }
 
+    // Test to verify that exportCars() returns the correct DTOs from the repository cars
     @Test
     void importCarsShouldRejectExistingModelBeforeSaving() {
         CarDTO dto = new CarDTO();

@@ -44,7 +44,7 @@ class VehicleControllerIntegrationTest {
 
     @MockBean
     private CarService carService;
-
+    // Test to verify that export() returns JSON and requires admin role
     @Test
     void exportShouldReturnJsonAndRequireAdminRole() throws Exception {
         CarDTO car = new CarDTO();
@@ -63,6 +63,7 @@ class VehicleControllerIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    // Test to verify that import() deserializes JSON, validates it, and requires admin role
     @Test
     void importShouldDeserializeAndValidateVehicleJson() throws Exception {
         Car importedCar = new Car();
@@ -92,6 +93,7 @@ class VehicleControllerIntegrationTest {
         verify(carService).importCars(anyList());
     }
 
+    // Test to verify that import() rejects vehicles with invalid price
     @Test
     void importShouldRejectVehicleWithInvalidPrice() throws Exception {
         mockMvc.perform(post("/api/vehicles/import")

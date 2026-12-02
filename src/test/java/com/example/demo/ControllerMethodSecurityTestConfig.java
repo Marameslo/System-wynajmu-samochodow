@@ -10,6 +10,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 class ControllerMethodSecurityTestConfig {
 
+    // Define a security filter chain for testing that disables CSRF and allows all requests without authentication
     @Bean
     SecurityFilterChain controllerTestSecurityFilterChain(HttpSecurity http) throws Exception {
         return http

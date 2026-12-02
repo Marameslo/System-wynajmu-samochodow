@@ -26,6 +26,7 @@ class UserAdminServiceTest {
     @InjectMocks
     private UserAdminService userAdminService;
 
+    // Test to verify that updateRole() changes the user's role and returns a safe UserSummary
     @Test
     void updateRoleChangesRoleAndReturnsSafeUserSummary() {
         UserModel user = new UserModel();
@@ -44,6 +45,7 @@ class UserAdminServiceTest {
         verify(userRepository).save(user);
     }
 
+    // Test to verify that updateRole() rejects self-role changes and invalid roles
     @Test
     void updateRoleRejectsSelfChangeAndInvalidRoles() {
         UserModel admin = new UserModel();
