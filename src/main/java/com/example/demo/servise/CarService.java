@@ -9,7 +9,9 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class CarService {
@@ -23,6 +25,40 @@ public class CarService {
 
     public List<Car> getAllCars() {
         return carRepository.findAll();
+    }
+
+    public List<CarDTO> exportCars() {
+        return carRepository.findAll().stream()
+                .map(car -> {
+                    CarDTO dto = new CarDTO();
+                    dto.setModel(car.getModel());
+                    dto.setDescription(car.getDescription());
+                    dto.setAvailable(car.isAvailable());
+                    dto.setLocked(car.isLocked());
+                    dto.setPricePerDay(car.getPricePerDay());
+                    dto.setImageUrl(car.getImageUrl());
+                    dto.setPositionX(car.getPositionX());
+                    dto.setPositionY(car.getPositionY());
+                    return dto;
+                })
+                .toList();
+    }
+
+    @Transactional
+    public List<Car> importCars(List<CarDTO> carDTOs) {
+        if (carDTOs == null || carDTOs.isEmpty()) {
+            throw new IllegalArgumentException("The JSON file must contain at least one vehicle.");
+        }
+
+        Set<String> importedModels = new HashSet<>();
+        for (CarDTO carDTO : carDTOs) {
+            String model = carDTO.getModel();
+            if (!importedModels.add(model) || carRepository.existsByModel(model)) {
+                throw new IllegalArgumentException("A vehicle with model '" + model + "' already exists.");
+            }
+        }
+
+        return carDTOs.stream().map(this::toCar).map(carRepository::save).toList();
     }
 
     public Car getCar(Long id) {
@@ -39,6 +75,10 @@ public class CarService {
     }
 
     public Car addCar(CarDTO carDTO) {
+        return carRepository.save(toCar(carDTO));
+    }
+
+    private Car toCar(CarDTO carDTO) {
         Car car = new Car();
         car.setModel(carDTO.getModel());
         car.setDescription(carDTO.getDescription());
@@ -48,8 +88,7 @@ public class CarService {
         car.setImageUrl(carDTO.getImageUrl());
         car.setPositionX(carDTO.getPositionX());
         car.setPositionY(carDTO.getPositionY());
-
-        return carRepository.save(car);
+        return car;
     }
 
     public Car updateCar(Long id, CarDTO carDTO) {

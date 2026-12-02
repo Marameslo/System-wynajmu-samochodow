@@ -19,7 +19,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        Path root = Path.of(uploadDir).toAbsolutePath().normalize();
+        Path root = UploadDirectory.resolve(uploadDir);
         try {
             Files.createDirectories(root);
         } catch (IOException e) {

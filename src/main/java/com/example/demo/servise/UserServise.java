@@ -32,7 +32,7 @@ public class UserServise {
         user.setName(request.getName());
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(request.getRole());
+        user.setRole("USER");
 
         userRepository.save(user);
         return "User successfully registered";

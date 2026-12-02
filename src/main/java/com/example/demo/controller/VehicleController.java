@@ -5,7 +5,9 @@ import com.example.demo.dto.CarDTO;
 import com.example.demo.servise.CarService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -28,8 +30,26 @@ public class VehicleController {
         return ResponseEntity.ok(carService.getAllCars());
     }
 
+    @GetMapping(value = "/export", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<List<CarDTO>> exportVehicles() {
+        return ResponseEntity.ok(carService.exportCars());
+    }
+
+    @PostMapping(value = "/import", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<?> importVehicles(@RequestBody @Valid List<@Valid CarDTO> carDTOs) {
+        try {
+            return ResponseEntity.ok(carService.importCars(carDTOs));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (DataIntegrityViolationException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("A vehicle conflicts with existing data.");
+        }
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<?> getVehicle(@PathVariable Long id) {
+    public ResponseEntity<?> getVehicle(@PathVariable("id") Long id) {
         try {
             return ResponseEntity.ok(carService.getCar(id));
         } catch (IllegalArgumentException e) {
@@ -50,7 +70,7 @@ public class VehicleController {
 
     @DeleteMapping ("/delete/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<?> deleteVehicle(@PathVariable Long id) {
+    public ResponseEntity<?> deleteVehicle(@PathVariable("id") Long id) {
         try {
             carService.deleteCar(id);
             return ResponseEntity.ok().build();
@@ -61,7 +81,7 @@ public class VehicleController {
 
     @PutMapping ("/update/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<?> updateVehicle(@PathVariable Long id, @Valid @RequestBody CarDTO carDTO) {
+    public ResponseEntity<?> updateVehicle(@PathVariable("id") Long id, @Valid @RequestBody CarDTO carDTO) {
         try {
             Car updatedCar = carService.updateCar(id, carDTO);
             return ResponseEntity.ok(updatedCar);

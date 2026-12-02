@@ -1,5 +1,6 @@
 package com.example.demo.servise;
 
+import com.example.demo.config.UploadDirectory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,7 +21,7 @@ public class ImageStorageService {
     private final Path root;
 
     public ImageStorageService(@Value("${app.upload-dir}") String uploadDir) throws IOException {
-        this.root = Path.of(uploadDir).toAbsolutePath().normalize();
+        this.root = UploadDirectory.resolve(uploadDir);
         Files.createDirectories(root.resolve("vehicles"));
     }
 

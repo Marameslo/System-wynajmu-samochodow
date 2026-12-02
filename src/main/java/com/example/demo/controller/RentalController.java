@@ -2,12 +2,13 @@ package com.example.demo.controller;
 
 import com.example.demo.Models.Car;
 import com.example.demo.Models.RentalModel;
-import com.example.demo.repository.RentalRepository;
+import com.example.demo.dto.ActiveRentalRenter;
 import com.example.demo.servise.RentalService;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,18 +21,21 @@ import java.util.List;
 @RequestMapping("/api/rentals")
 public class RentalController {
 
-    private final RentalRepository rentalRepository;
     private final RentalService rentalService;
 
-    public RentalController(RentalRepository rentalRepository, RentalService rentalService) {
-        this.rentalRepository = rentalRepository;
+    public RentalController(RentalService rentalService) {
         this.rentalService = rentalService;
     }
 
     @GetMapping("/my")
-    public ResponseEntity<List<RentalModel>> getMyRentals(Authentication authentication) {
-        List<RentalModel> rentals = rentalRepository.findByUserId(authentication.getName());
-        return ResponseEntity.ok(rentals);
+    public ResponseEntity<List<Car>> getMyRentals(Authentication authentication) {
+        return ResponseEntity.ok(rentalService.getMyCars(authentication.getName()));
+    }
+
+    @GetMapping("/active")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<List<ActiveRentalRenter>> getActiveRenters() {
+        return ResponseEntity.ok(rentalService.getActiveRenters());
     }
 
     @PostMapping("/rent/{carId}")

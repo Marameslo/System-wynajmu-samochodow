@@ -29,7 +29,7 @@ public class VehicleImageController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<?> upload(@PathVariable Long id, @RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> upload(@PathVariable("id") Long id, @RequestParam("file") MultipartFile file) {
         Optional<Car> opt = carRepository.findById(id);
         if (opt.isEmpty()) return ResponseEntity.notFound().build();
         Car car = opt.get();
@@ -54,7 +54,7 @@ public class VehicleImageController {
 
     @DeleteMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<?> remove(@PathVariable Long id) {
+    public ResponseEntity<?> remove(@PathVariable("id") Long id) {
         Optional<Car> opt = carRepository.findById(id);
         if (opt.isEmpty()) return ResponseEntity.notFound().build();
         Car car = opt.get();

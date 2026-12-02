@@ -3,6 +3,7 @@ package com.example.demo;
 import com.example.demo.Models.UserModel;
 import com.example.demo.dto.AuthResponse;
 import com.example.demo.dto.LoginRequest;
+import com.example.demo.dto.RegisterRequest;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtUtils;
 import com.example.demo.servise.UserServise;
@@ -17,6 +18,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiseTest {
@@ -51,5 +53,23 @@ class UserServiseTest {
         AuthResponse response = userService.loginUser(request);
 
         assertThat(response.getRole()).isEqualTo("USER");
+    }
+
+    @Test
+    void registerUser_shouldIgnoreClientSuppliedRole() {
+        RegisterRequest request = new RegisterRequest();
+        request.setName("New User");
+        request.setEmail("new@example.com");
+        request.setPassword("password");
+        request.setRole("ADMIN");
+        when(userRepository.existsByEmail("new@example.com")).thenReturn(false);
+        when(passwordEncoder.encode("password")).thenReturn("encoded");
+
+        userService.registerUser(request);
+
+        org.mockito.ArgumentCaptor<UserModel> savedUser =
+                org.mockito.ArgumentCaptor.forClass(UserModel.class);
+        verify(userRepository).save(savedUser.capture());
+        assertThat(savedUser.getValue().getRole()).isEqualTo("USER");
     }
 }

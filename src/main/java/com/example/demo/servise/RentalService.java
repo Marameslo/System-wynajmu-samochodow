@@ -3,6 +3,7 @@ package com.example.demo.servise;
 import com.example.demo.Models.Car;
 import com.example.demo.Models.RentalModel;
 import com.example.demo.Models.UserModel;
+import com.example.demo.dto.ActiveRentalRenter;
 import com.example.demo.repository.CarRepository;
 import com.example.demo.repository.RentalRepository;
 import com.example.demo.repository.UserRepository;
@@ -13,6 +14,8 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -62,6 +65,33 @@ public class RentalService {
         return rentalRepository.save(rental);
     }
 
+    @Transactional(readOnly = true)
+    public List<Car> getMyCars(String email) {
+        Date now = Timestamp.from(Instant.now());
+        return rentalRepository.findByUserIdAndEndDateAfter(email, now).stream()
+                .map(rental -> {
+                    Long carId = Long.valueOf(rental.getCarId());
+                    return carRepository.findById(carId)
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "Car with ID " + carId + " for an active rental was not found."));
+                })
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ActiveRentalRenter> getActiveRenters() {
+        Date now = Timestamp.from(Instant.now());
+        return rentalRepository.findByEndDateAfter(now).stream()
+                .map(rental -> {
+                    Long carId = Long.valueOf(rental.getCarId());
+                    UserModel user = userRepository.findByEmail(rental.getUserId())
+                            .orElseThrow(() -> new IllegalStateException(
+                                    "User for active rental of car " + carId + " was not found."));
+                    return new ActiveRentalRenter(carId, user.getName(), user.getEmail());
+                })
+                .toList();
+    }
+
     @Transactional
     public Car toggleLock(Long carId) {
         Car car = carRepository.findById(carId)
@@ -80,26 +110,20 @@ public class RentalService {
 
         Instant now = Instant.now();
         Timestamp returnedAt = Timestamp.from(now);
-        RentalModel activeRental = rentalRepository.findByUserId(email).stream()
+        RentalModel activeRental = rentalRepository.findByUserIdAndEndDateAfter(email, returnedAt).stream()
                 .filter(rental -> Objects.equals(rental.getCarId(), String.valueOf(carId)))
-                .filter(rental -> rental.getEndDate() != null
-                        && rental.getEndDate().after(returnedAt))
                 .findFirst()
-                .orElse(null);
-
-        if (!Objects.equals(carId, user.getCarId()) && activeRental == null) {
-            throw new IllegalStateException("Car is not rented by this user.");
-        }
+                .orElseThrow(() -> new IllegalStateException("Car is not rented by this user."));
 
         car.setAvailable(true);
         car.setLocked(true);
-        user.setCarId(null);
-        if (activeRental != null) {
-            activeRental.setEndDate(returnedAt);
-            rentalRepository.save(activeRental);
+        activeRental.setEndDate(returnedAt);
+        rentalRepository.save(activeRental);
+        if (Objects.equals(carId, user.getCarId())) {
+            user.setCarId(null);
+            userRepository.save(user);
         }
         carRepository.save(car);
-        userRepository.save(user);
         return car;
     }
 }
