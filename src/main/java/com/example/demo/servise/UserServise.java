@@ -49,6 +49,8 @@ public class UserServise {
         String role = user.getRole();
         if (role == null || role.isBlank()) {
             role = "USER";
+        } else if (role.startsWith("ROLE_")) {
+            role = role.substring("ROLE_".length());
         }
         String token = jwtUtils.generateToken(user.getEmail(), role);
         return new AuthResponse(token, role);
