@@ -38,6 +38,7 @@ public class UserServise {
         return "User successfully registered";
     }
 
+    // Authenticate a user and generate a JWT token upon successful login
     public AuthResponse loginUser(LoginRequest request) {
         UserModel user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found!"));

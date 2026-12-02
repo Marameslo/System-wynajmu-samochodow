@@ -21,7 +21,8 @@ public class UserAdminService {
     public UserAdminService(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
-
+    
+    // Get a list of all users
     @Transactional(readOnly = true)
     public List<UserSummary> getUsers() {
         return userRepository.findAll(Sort.by(Sort.Direction.ASC, "name")).stream()
@@ -29,6 +30,7 @@ public class UserAdminService {
                 .toList();
     }
 
+    // Update a user's role
     @Transactional
     public UserSummary updateRole(Long userId, String requestedRole, String currentAdminEmail) {
         String role = requestedRole == null ? "" : requestedRole.trim().toUpperCase(Locale.ROOT);
@@ -46,6 +48,7 @@ public class UserAdminService {
         return toSummary(userRepository.save(user));
     }
 
+    // Convert a UserModel to a UserSummary
     private UserSummary toSummary(UserModel user) {
         String role = user.getRole();
         if (role != null && role.startsWith("ROLE_")) {
