@@ -1,4 +1,4 @@
-package com.example.demo.servise; // або com.example.demo.service
+package com.example.demo.servise;
 
 import com.example.demo.Models.Car;
 import com.example.demo.dto.CarDTO;
@@ -9,6 +9,8 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class CarService {
 
@@ -18,7 +20,17 @@ public class CarService {
     public CarService(CarRepository carRepository) {
         this.carRepository = carRepository;
     }
-    @Transactional 
+
+    public List<Car> getAllCars() {
+        return carRepository.findAll();
+    }
+
+    public Car getCar(Long id) {
+        return carRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Car with ID " + id + " not found."));
+    }
+
+    @Transactional
     public void deleteCar(Long id) {
         if (!carRepository.existsById(id)) {
             throw new IllegalArgumentException("Car with ID " + id + " not found.");
@@ -49,7 +61,9 @@ public class CarService {
         existingCar.setAvailable(carDTO.isAvailable());
         existingCar.setLocked(carDTO.isLocked());
         existingCar.setPricePerDay(carDTO.getPricePerDay());
-        existingCar.setImageUrl(carDTO.getImageUrl());
+        if (carDTO.getImageUrl() != null) {
+            existingCar.setImageUrl(carDTO.getImageUrl());
+        }
         existingCar.setPositionX(carDTO.getPositionX());
         existingCar.setPositionY(carDTO.getPositionY());
 

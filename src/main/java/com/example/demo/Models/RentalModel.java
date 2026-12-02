@@ -20,15 +20,11 @@ public class RentalModel {
     private Long id;
     @NotBlank 
     private String userId;
-    @NotBlank 
-    @Column(unique = true)
+    @NotBlank
     private String carId;
-    @NotBlank 
     private Long pricindId;
     private BigDecimal TotalRentalPrice;
-    @NotBlank 
     private Date startDate;
-    @NotBlank 
     private Date endDate;
 
     public RentalModel(Long id, String userId, String carId, Long pricindId, BigDecimal TotalRentalPrice, Date startDate, Date endDate) {

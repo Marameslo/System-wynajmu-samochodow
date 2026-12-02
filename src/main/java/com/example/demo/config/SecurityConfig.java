@@ -24,23 +24,30 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtAuthenticationFilter jwtAuthenticationFilter,
-            AuthenticationProvider authenticationProvider
-    ) throws Exception {
+            AuthenticationProvider authenticationProvider) throws Exception {
         http
-            .csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authenticationProvider(authenticationProvider)
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authenticationProvider(authenticationProvider)
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
 
-                .requestMatchers(HttpMethod.GET, "/api/vehicles/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/vehicles/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/vehicles/**").hasAuthority("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/vehicles/**").hasAuthority("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/vehicles/mine").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/vehicles/*/rent",
+                                "/api/vehicles/*/return",
+                                "/api/vehicles/*/lock")
+                        .authenticated()
 
-                .anyRequest().authenticated()
-            );
+                        .requestMatchers(HttpMethod.GET, "/api/vehicles/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/images/**").permitAll()
+                        .requestMatchers("/api/rentals/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/vehicles/**").hasAuthority("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/vehicles/**").hasAuthority("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/vehicles/**").hasAuthority("ADMIN")
+
+                        .anyRequest().authenticated());
 
         return http.build();
     }
@@ -51,8 +58,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        provider.setUserDetailsService(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder);
         return provider;
     }

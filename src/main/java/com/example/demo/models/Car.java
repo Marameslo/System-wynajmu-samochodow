@@ -18,10 +18,10 @@ public class Car {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @NotBlank 
+    @NotBlank
     @Column(unique = true)
     private String model;
-    @NotBlank 
+    @NotBlank
     private String description;
     private boolean isAvailable;
     private boolean isLocked;
@@ -30,16 +30,16 @@ public class Car {
     private double PositionX;
     private double PositionY;
 
-    public Car(Long id, String model, String description, boolean isAvailable, boolean isLocked, double pricePerDay, String imageUrl, double positionX, double positionY) {
+    public Car(Long id, String model, String description, boolean isAvailable, boolean isLocked,
+               double pricePerDay, String imageUrl, double positionX, double positionY) {
         this.id = id;
         this.model = model;
         this.description = description;
         this.isAvailable = isAvailable;
         this.isLocked = isLocked;
+        this.pricePerDay = pricePerDay;
         this.imageUrl = imageUrl;
         this.PositionX = positionX;
         this.PositionY = positionY;
     }
-
-
 }

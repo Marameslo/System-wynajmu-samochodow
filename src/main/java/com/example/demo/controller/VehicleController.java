@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/vehicles")
 public class VehicleController {
@@ -19,6 +21,20 @@ public class VehicleController {
     @Autowired
     public VehicleController(CarService carService) {
         this.carService = carService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Car>> getAllVehicles() {
+        return ResponseEntity.ok(carService.getAllCars());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getVehicle(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(carService.getCar(id));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PostMapping("/add")
